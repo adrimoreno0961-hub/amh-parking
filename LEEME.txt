@@ -1,0 +1,26 @@
+GUARDADOR DE COCHES ADRIM
+
+Web para guardar dónde has aparcado. No necesita instalación, claves ni servidor propio.
+
+PUBLICARLA
+1. Descomprime este zip.
+2. Sube la carpeta entera a un alojamiento web con https (por ejemplo, en Netlify: tu proyecto > Deploys > arrastra la carpeta).
+3. Abre la dirección en el móvil y añádela a la pantalla de inicio.
+
+Abrir index.html directamente desde el móvil puede no funcionar: los navegadores suelen exigir https para dar la ubicación.
+
+ARCHIVOS
+index.html             la app completa (diseño y código)
+manifest.webmanifest   nombre e icono al añadirla a la pantalla de inicio
+sw.js                  permite abrirla sin conexión (el mapa sí necesita internet)
+icon-*.png             iconos
+leaflet*               mapa para elegir el punto, y su licencia (libre)
+barlow-*               tipo de letra Barlow y su licencia (libre)
+netlify.toml           ajuste para Netlify
+
+DATOS
+El punto del coche se guarda solo en el navegador del móvil, no en estos archivos.
+Mapas: © colaboradores de OpenStreetMap (ODbL), según su política de uso de teselas.
+Foto aérea: PNOA © IGN, CC BY 4.0 scne.es (solo España).
+Google Maps solo se abre con enlaces normales («Llévame al coche», «Ver en Maps»); no se incrusta.
+Licencias incluidas: Leaflet (BSD-2) y Barlow (SIL OFL 1.1).

@@ -1,0 +1,21 @@
+AMH PARKING
+© 2026 AdriM. Todos los derechos reservados.
+
+Autor: AdriM
+Primera publicación: diciembre de 2026
+
+AVISO DE DERECHOS DE AUTOR
+Esta aplicación, su código, su diseño, sus textos y sus imágenes son obra
+original de su autor y están protegidos por la propiedad intelectual. Queda
+prohibida su copia, reproducción, distribución, modificación, descompilación
+o reutilización, total o parcial, sin permiso expreso y por escrito del autor.
+
+RESERVA FRENTE A MINERÍA DE DATOS E INTELIGENCIA ARTIFICIAL
+El autor reserva expresamente los derechos sobre esta obra para usos de
+minería de textos y datos (art. 4 de la Directiva UE 2019/790) y prohíbe su
+uso para entrenar o alimentar sistemas de inteligencia artificial o para
+generar obras derivadas por medios automáticos.
+
+Componentes de terceros usados bajo licencia libre, con sus propias
+condiciones: OpenStreetMap (ODbL), IGN/PNOA (CC BY 4.0 scne.es),
+Leaflet (BSD-2) y la tipografía Barlow (SIL OFL 1.1).

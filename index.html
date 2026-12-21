@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AMH Parking</title>
+<meta name="author" content="AdriM">
+<meta name="copyright" content="© 2026 AdriM. Todos los derechos reservados.">
+<meta name="robots" content="noai, noimageai">
+<meta name="tdm-reservation" content="1">
+<meta name="tdm-policy" content="/LICENCIA.txt">
+<!-- Guardador de coches AdriM. © 2026 AdriM. Todos los derechos reservados.
+     Obra protegida; prohibida su copia, reproduccion o uso para entrenar
+     inteligencia artificial sin permiso escrito del autor. -->
+<meta name="description" content="AMH Parking: guarda donde has aparcado y vuelve al coche con Google Maps.">
+<meta name="theme-color" content="#0b4da2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AMH Parking">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+@font-face{font-family:Barlow;font-weight:500;src:url(barlow-500.woff2);font-display:swap}
+@font-face{font-family:Barlow;font-weight:700;src:url(barlow-700.woff2);font-display:swap}
+@font-face{font-family:Barlow;font-weight:800;src:url(barlow-800.woff2);font-display:swap}
+:root{--blue:#0b4da2;--deep:#073672;--ink:#0c1b2e;--yellow:#ffd23f;--soft:#e8eff9;--mute:#45566c}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--blue);color:#fff;font:500 18px/1.4 Barlow,system-ui,sans-serif}
+#app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:720px;margin:auto}
+svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+header{padding:calc(14px + env(safe-area-inset-top)) 20px 14px}
+h1{margin:0;font-size:24px;font-weight:800;line-height:1.1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.plate{display:inline-flex;align-items:stretch;background:#fff;color:var(--ink);border-radius:7px;overflow:hidden;box-shadow:0 2px 0 #052a5a}
+.plate::before{content:"";width:11px;background:#1763c6;border-right:1px solid #cfd9e6}.plate b{padding:4px 10px 5px;font-weight:800;letter-spacing:.04em}
+h2{margin:0;font-size:38px;font-weight:800;line-height:1.02}h3{margin:0;font-size:22px;font-weight:800}
+p{margin:6px 0 0}
+button,.btn{font:inherit;font-weight:700;min-height:54px;border:0;border-radius:15px;padding:10px 14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;text-decoration:none;width:100%;line-height:1.15;transition:transform .12s}
+button:active,.btn:active{transform:translateY(2px)}
+.main{background:var(--yellow);color:var(--ink);font-size:22px;font-weight:800;min-height:68px;box-shadow:0 5px 0 #c99a00}
+.go{background:var(--blue);color:#fff;font-size:22px;font-weight:800;min-height:66px;box-shadow:0 5px 0 var(--deep)}
+.soft{background:var(--soft);color:var(--deep)}.line{background:#fff;color:var(--deep);border:2px solid #b9c9de}
+button:disabled{opacity:.65}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}.sheet :focus-visible{outline-color:var(--deep)}
+#scene{display:block;width:100%;height:auto;margin:16px 0 0}
+#pin{animation:bob 2.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-7px)}}
+.act{background:var(--deep);padding:20px}
+.steps{list-style:none;margin:0;padding:24px 20px;background:#fff;color:var(--ink);display:grid;gap:18px}
+.steps li{display:grid;grid-template-columns:50px 1fr;gap:14px;align-items:center}
+.steps .ic{width:50px;height:50px;border-radius:14px;background:var(--yellow);display:grid;place-items:center}
+.steps b,.steps span{display:block}.steps b{font-size:19px;font-weight:800}.steps span{color:var(--mute);font-size:16px}
+#map{isolation:isolate;font:inherit;height:44vh;min-height:300px;width:100%;border:0;background:#d5dfec;display:block}
+.sheet{background:#fff;color:var(--ink);padding:22px 20px 24px;display:grid;gap:14px;border-radius:24px 24px 0 0;margin-top:-22px;position:relative}
+.sub{color:var(--mute);font-size:16px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);margin:0;background:var(--soft);border-radius:16px;padding:12px 4px}
+.facts div{padding:0 10px;text-align:center}.facts div+div{border-left:1px solid #b9c9de}
+dt{font-size:14px;color:var(--mute)}dd{margin:0;font-weight:800;font-size:19px;line-height:1.2}
+.warn{background:#fff3c4;color:#4a3700;border-radius:14px;padding:11px 14px;font-size:16px;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-weight:700;font-size:16px;display:block}
+input{font:inherit;font-size:18px;width:100%;min-height:52px;margin-top:6px;border:2px solid #9fb0c6;border-radius:13px;padding:8px 13px;background:#fff;color:var(--ink)}
+footer{background:var(--deep);flex:1;padding:10px 20px calc(22px + env(safe-area-inset-bottom));font-size:16px}
+details{border-bottom:1px solid #ffffff2e}details[open]{padding-bottom:16px}
+summary{cursor:pointer;min-height:58px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;font-size:26px;color:var(--yellow)}details[open] summary::after{content:"–"}
+footer svg.i{color:var(--yellow)}
+#hist{list-style:none;margin:0;padding:0}#hist li{padding:10px 0;border-top:1px solid #ffffff24}#hist a{color:var(--yellow);font-weight:700}
+.priv{display:flex;gap:12px;margin-top:16px;color:#d6e4f7}
+#msg{position:sticky;top:0;z-index:5;margin:0;padding:calc(12px + env(safe-area-inset-top)) 20px 12px;background:var(--yellow);color:var(--ink);font-weight:700;display:flex;gap:12px;align-items:center}
+#msg span{flex:1}#msg button{width:auto;min-height:44px;background:var(--ink);color:#fff}
+#pick{border:0;padding:0;margin:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;background:#fff;color:var(--ink)}
+#pick[open]{display:flex;flex-direction:column}
+#pick .top{background:var(--blue);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 18px 12px}#pick .top p{font-size:16px;margin-top:2px}
+#pmap{flex:1;min-height:0;background:#d5dfec;font:inherit}
+#pick .bot{padding:14px 18px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px}
+#pick .bot .main{min-height:60px}#pick .bot button{font-size:18px}#pick :focus-visible{outline-color:var(--deep)}
+.pinIc svg{display:block;filter:drop-shadow(0 3px 3px #0007)}.leaflet-control-attribution{font-size:11px}.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important}
+.prem{background:linear-gradient(180deg,#ffe79a,#f3bf3f);color:#3a2a00;box-shadow:0 5px 0 #c8911f}
+#premium{border:0;padding:0;margin:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;background:#141a2e;color:#fff}
+#premium[open]{display:flex;flex-direction:column}
+#premium .ptop{padding:calc(26px + env(safe-area-inset-top)) 22px 22px;text-align:center}
+#premium .crown{width:64px;height:64px;margin:0 auto 10px;display:grid;place-items:center;border-radius:20px;background:linear-gradient(180deg,#ffe79a,#f3bf3f);color:#3a2a00}
+#premium h2{font-size:30px}#premium .pprice{font-size:17px;color:#ffe79a;margin-top:6px}
+#premium .pbody{flex:1;overflow:auto;padding:4px 22px 22px}
+#premium ul.adv{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+#premium ul.adv li{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;background:#1f2740;border-radius:14px;padding:13px 15px;font-size:16px}
+#premium ul.adv svg{color:#f3bf3f;width:22px;height:22px}
+#premium .pbot{padding:14px 22px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px;background:#101526}
+#premium .sample{font-size:13px;color:#8b94ad;text-align:center}
+#premium .secure{font-size:13px;color:#8b94ad;text-align:center;display:flex;gap:7px;justify-content:center;align-items:center}
+#premium :focus-visible{outline-color:#f3bf3f}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="pinI" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
+<symbol id="walkI" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2.500-7.500z"/></symbol>
+<symbol id="mapI" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></symbol>
+<symbol id="shareI" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></symbol>
+<symbol id="copyI" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.500"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+<symbol id="okI" viewBox="0 0 24 24"><path d="m4 12.500 5.500 5.500L20 6.500"/></symbol>
+<symbol id="starI" viewBox="0 0 24 24"><path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.3l6-.8z"/></symbol>
+<symbol id="clockI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></symbol>
+<symbol id="lockI" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.500"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<g id="car"><rect x="-35" y="-62" width="76" height="138" rx="24" fill="#000" opacity=".28"/>
+<g fill="#10151d"><rect x="-38" y="-48" width="9" height="26" rx="4"/><rect x="29" y="-48" width="9" height="26" rx="4"/><rect x="-38" y="26" width="9" height="26" rx="4"/><rect x="29" y="26" width="9" height="26" rx="4"/></g>
+<path d="M-34-22h-8q-3 0-3 4v4h11zM34-22h8q3 0 3 4v4h-11z" fill="currentColor"/>
+<path d="M-34-44q0-24 20-26 14-2 28 0 20 2 20 26V48q0 20-18 22-16 2-32 0-18-2-18-22z" fill="currentColor"/>
+<path d="M-22-62q4 18 2 34M22-62q-4 18-2 34" stroke="#000" opacity=".16" stroke-width="2" fill="none"/>
+<path d="M-28-20q28-16 56 0l-6 20h-44zM-22 42h44l5 13q-27 9-54 0z" fill="#16263a"/><path d="M-30-12l5 16v32l-5 12zM30-12l-5 16v32l5 12z" fill="#16263a"/>
+<path d="M-20-19q8-4 16-5l-8 20h-8z" fill="#fff" opacity=".2"/><rect x="-21" y="3" width="42" height="36" rx="8" fill="#fff" opacity=".2"/>
+<path d="M-29-58q4-8 13-8l-2 8zM29-58q-4-8-13-8l2 8z" fill="#fffbe0"/><path d="M-30 62h12v5h-9zM30 62h-12v5h9z" fill="#d8232a"/></g>
+<g id="tree"><circle cx="5" cy="7" r="27" fill="#000" opacity=".22"/><circle r="27" fill="#2f7d4b"/><circle cx="-8" cy="-8" r="17" fill="#439a60"/><circle cx="8" cy="5" r="11" fill="#5bb377"/></g>
+</defs></svg>
+<div id="app">
+<header><h1><span class="plate"><b>AMH</b></span> Parking</h1></header>
+<div id="msg" role="status" aria-live="polite" hidden><span id="msgText"></span><button id="undo" hidden>Deshacer</button></div>
+<main id="empty">
+<div style="padding:4px 20px 0"><h2>¿Dónde has dejado el coche?</h2><p>Guárdalo al aparcar y no tendrás que acordarte.</p></div>
+<svg id="scene" viewBox="0 0 390 290" aria-hidden="true">
+<rect width="390" height="290" fill="#39485b"/><rect width="390" height="46" fill="#c9d2dc"/><path d="M0 46h390" stroke="#eef2f6" stroke-width="7"/><path d="M48 0v42M117 0v42M195 0v42M273 0v42M342 0v42" stroke="#aeb9c6" stroke-width="2"/>
+<g stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M39 62v160M143 62v160M247 62v160M351 62v160"/></g>
+<path d="M0 262h390" stroke="#ffd23f" stroke-width="5" stroke-dasharray="34 22"/>
+<use href="#car" transform="translate(91 142)" color="#d9e2ec"/><use href="#car" transform="translate(299 146) rotate(2)" color="#c8453b"/>
+<use href="#car" transform="translate(-13 144)" color="#4d8bd6"/><use href="#car" transform="translate(403 142)" color="#7f8da0"/>
+<use href="#car" transform="translate(195 150)" color="#ffd23f"/>
+<use href="#tree" transform="translate(66 20)"/><use href="#tree" transform="translate(330 17)"/>
+<g id="pin"><path d="M195 138s-31-30-31-54a31 31 0 0 1 62 0c0 24-31 54-31 54z" fill="#0b4da2" stroke="#fff" stroke-width="5"/><text x="195" y="97" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="800" font-size="36" fill="#fff">P</text></g></svg>
+<div class="act"><button class="main" id="park"><svg class="i"><use href="#pinI"/></svg><span id="parkText">He aparcado aquí</span></button><button class="soft pickBtn" style="margin-top:17px"><svg class="i"><use href="#mapI"/></svg>Elegir el punto en el mapa</button>
+<button class="prem premBtn" style="margin-top:17px"><svg class="i"><use href="#starI"/></svg>Actualizar a premium</button></div>
+<ul class="steps">
+<li><div class="ic"><svg class="i"><use href="#pinI"/></svg></div><div><b>Aparca y pulsa el botón</b><span>Guarda el punto por GPS y copia las coordenadas.</span></div></li>
+<li><div class="ic"><svg class="i"><use href="#mapI"/></svg></div><div><b>Míralo en Google Maps</b><span>Con la distancia y el tiempo que lleva aparcado.</span></div></li>
+<li><div class="ic"><svg class="i"><use href="#walkI"/></svg></div><div><b>Vuelve a pie</b><span>Un toque y Google Maps te lleva hasta el coche.</span></div></li></ul>
+</main>
+<main id="saved" hidden>
+<div id="map" role="region" aria-label="Mapa con el punto donde está el coche"></div>
+<div class="sheet">
+<div><h2 id="dist">Coche guardado</h2><p class="sub" id="meta"></p></div>
+<dl class="facts"><div><dt>Aparcado</dt><dd id="ago">–</dd></div><div><dt>A pie, aprox.</dt><dd id="mins">–</dd></div><div><dt>Margen GPS</dt><dd id="acc">–</dd></div></dl>
+<p class="warn" id="warn" hidden></p>
+<a class="btn go" id="walk" target="_blank" rel="noopener"><svg class="i"><use href="#walkI"/></svg>Llévame al coche</a>
+<div class="two" style="margin-top:5px"><a class="btn soft" id="open" target="_blank" rel="noopener"><svg class="i"><use href="#mapI"/></svg>Ver en Maps</a><button class="soft" id="share"><svg class="i"><use href="#shareI"/></svg>Compartir</button></div>
+<button class="soft" id="copy"><svg class="i"><use href="#copyI"/></svg><span id="copyText"></span></button>
+<button class="soft pickBtn"><svg class="i"><use href="#pinI"/></svg>Mover el marcador</button>
+<label for="note">Nota del sitio<input id="note" maxlength="120" placeholder="Planta -2, plaza 214" autocomplete="off"></label>
+<div class="two"><button class="line" id="again"><svg class="i"><use href="#pinI"/></svg>Aparcar aquí</button><button class="line" id="done"><svg class="i"><use href="#okI"/></svg>Ya me lo llevo</button></div>
+<button class="prem premBtn"><svg class="i"><use href="#starI"/></svg>Actualizar a premium</button>
+</div></main>
+<footer>
+<details id="fix"><summary><svg class="i"><use href="#mapI"/></svg>Pegar coordenadas</summary>
+<p>En Google Maps mantén pulsado el sitio exacto, copia las coordenadas y pégalas aquí.</p>
+<form id="form"><label for="coords" style="margin-top:12px">Coordenadas<input id="coords" placeholder="40.41678, -3.70379" autocomplete="off"></label><button class="main" style="margin-top:12px">Guardar este punto</button></form></details>
+<details><summary><svg class="i"><use href="#clockI"/></svg>Sitios anteriores</summary><ul id="hist"></ul></details>
+<p style="margin-top:14px;color:#9db6d6;font-size:13px">© 2026 AdriM · Todos los derechos reservados</p>
+<div class="priv"><svg class="i"><use href="#lockI"/></svg><span>El punto se guarda solo en este móvil. Los mapas se descargan de OpenStreetMap y, con la foto aérea, del IGN; esos servicios reciben la zona del mapa que ves. Google Maps solo se abre si pulsas «Llévame al coche» o «Ver en Maps».</span></div>
+</footer></div>
+<dialog id="premium" aria-labelledby="premT">
+<div class="ptop"><div class="crown"><svg class="i" style="width:32px;height:32px"><use href="#starI"/></svg></div>
+<h2 id="premT">AMH Parking Premium</h2><p class="pprice" id="premPrice">Precio por definir</p></div>
+<div class="pbody"><ul class="adv" id="advList">
+<li><svg class="i"><use href="#okI"/></svg><span>Ventaja premium 1 (por definir)</span></li>
+<li><svg class="i"><use href="#okI"/></svg><span>Ventaja premium 2 (por definir)</span></li>
+<li><svg class="i"><use href="#okI"/></svg><span>Ventaja premium 3 (por definir)</span></li>
+</ul><p class="sample">Las ventajas son de muestra; las definimos cuando quieras.</p></div>
+<div class="pbot"><button class="prem" id="payBtn"><svg class="i"><use href="#starI"/></svg>Pagar con tarjeta</button>
+<p class="secure"><svg class="i" style="width:16px;height:16px"><use href="#lockI"/></svg>Pago seguro con tarjeta mediante Stripe</p>
+<button class="line" id="premNo">Ahora no</button></div></dialog>
+<dialog id="pick" aria-labelledby="pickT"><div class="top"><h3 id="pickT">Toca donde está el coche</h3><p id="pickS" role="status">Acerca el mapa con dos dedos. También puedes arrastrar el marcador.</p></div>
+<div id="pmap"></div>
+<div class="bot"><div class="two"><button class="soft" id="pMe">Ir a mi ubicación</button><button class="soft" id="pLayer" aria-pressed="false">Ver foto aérea</button></div>
+<button class="main" id="pSave" disabled>Guardar este punto</button><button class="line" id="pNo">Cancelar</button></div></dialog>
+<script src="leaflet.js"></script>
+<script>{
+const $=i=>document.getElementById(i),K='mi-coche-v1';
+let st={car:null,hist:[]},prev=null,watch=null,busy=false,timer;
+const valid=c=>c&&Number.isFinite(c.lat)&&Number.isFinite(c.lng)&&Math.abs(c.lat)<=90&&Math.abs(c.lng)<=180;
+try{const s=JSON.parse(localStorage.getItem(K));if(s)st={car:valid(s.car)?s.car:null,hist:(s.hist||[]).filter(valid)}}catch{}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st));return true}catch{say('El navegador no deja guardar datos. Sal del modo privado y prueba otra vez.');return false}};
+const ll=c=>c.lat.toFixed(6)+','+c.lng.toFixed(6);
+const txt=c=>c.lat.toFixed(6)+', '+c.lng.toFixed(6);
+const place=c=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ll(c));
+const when=t=>new Date(t).toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+function say(t,u){clearTimeout(timer);$('msgText').textContent=t;$('undo').hidden=!u;$('msg').hidden=!t;if(t)timer=setTimeout(()=>say(''),u?12000:9000)}
+function ago(){if(!st.car)return;const m=Math.max(0,Math.floor((Date.now()-st.car.t)/60000)),h=Math.floor(m/60),d=Math.floor(h/24);
+ $('ago').textContent=m<1?'Ahora':h<1?m+' min':d<1?h+' h '+m%60+' min':d+(d===1?' día':' días')}
+setInterval(ago,30000);
+function render(){const c=st.car;$('empty').hidden=!!c;$('saved').hidden=!c;
+ if(c){showMap(c);
+  $('dist').textContent='Coche guardado';$('mins').textContent='–';$('acc').textContent=c.acc?Math.round(c.acc)+' m':'A mano';ago();
+  $('meta').textContent=when(c.t);
+  $('warn').hidden=!(c.acc>25);$('warn').textContent='La señal GPS era floja. Si el punto no cuadra, corrígelo con «Mover el marcador».';
+  $('walk').href='https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+encodeURIComponent(ll(c));
+  $('open').href=place(c);$('copyText').textContent='Copiar '+txt(c);$('note').value=c.note||''}
+ $('hist').replaceChildren(...st.hist.map(h=>{const l=document.createElement('li'),a=document.createElement('a');a.href=place(h);a.target='_blank';a.rel='noopener';a.textContent=when(h.t);l.append(a,h.note?' · '+h.note:'');return l}));
+ if(!st.hist.length){const l=document.createElement('li');l.textContent='Aún no hay ninguno.';$('hist').append(l)}
+ track()}
+function change(car,text){prev=JSON.stringify(st);if(st.car)st.hist=[st.car,...st.hist].slice(0,10);st.car=car;const ok=save();render();if(ok)say(text,true);scrollTo(0,0)}
+function geoError(e){say(e&&e.code===1?'No tengo permiso de ubicación. Actívalo para esta web en los ajustes del móvil y vuelve a pulsar.':'No consigo señal GPS. Sal a cielo abierto y prueba otra vez, o pon el punto en el mapa.')}
+function best(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no();let b=null,id,end,err;
+ const fin=()=>{navigator.geolocation.clearWatch(id);clearTimeout(end);b?ok(b):no(err)};
+ end=setTimeout(()=>b?fin():end=setTimeout(fin,15000),12000);
+ id=navigator.geolocation.watchPosition(p=>{const c=p.coords;if(Date.now()-p.timestamp>15000)return;if(!b||c.accuracy<b.acc)b={lat:c.latitude,lng:c.longitude,acc:c.accuracy};
+  say('Afinando el punto: margen de '+Math.round(b.acc)+' m. No te muevas.');if(b.acc<=6)fin()},
+  e=>{err=e;if(e.code===1)fin()},{enableHighAccuracy:true,maximumAge:0,timeout:25000})})}
+async function park(){if(busy)return;busy=true;const bs=[$('park'),$('again')];bs.forEach(b=>b.disabled=true);$('parkText').textContent='Buscando señal…';say('Buscando señal GPS. Quédate junto al coche.');
+ // El portapapeles se pide durante la pulsación (Safari lo exige) y se rellena cuando llega el GPS.
+ const fix=best();let copied=null;
+ try{copied=navigator.clipboard.write([new ClipboardItem({'text/plain':fix.then(p=>new Blob([txt(p)],{type:'text/plain'}))})]).then(()=>true,()=>false)}catch{}
+ try{const p=await fix;change({...p,t:Date.now(),note:''},'Guardado con un margen de '+Math.round(p.acc)+' m.');
+  const ok=await copied||await navigator.clipboard?.writeText(txt(p)).then(()=>true,()=>false);
+  if(st.car&&txt(st.car)===txt(p))say(ok?'Guardado y copiado: '+txt(p):'Guardado. Para copiar las coordenadas, pulsa «Copiar».',true);
+  navigator.storage?.persist?.().catch(()=>{})}catch(e){geoError(e)}
+ busy=false;bs.forEach(b=>b.disabled=false);$('parkText').textContent='He aparcado aquí'}
+function track(){const on=st.car&&!document.hidden&&navigator.geolocation;
+ if(!on&&watch!==null){navigator.geolocation.clearWatch(watch);watch=null}
+ if(on&&watch===null)watch=navigator.geolocation.watchPosition(p=>{const c=st.car;if(!c)return;const r=Math.PI/180,a=p.coords.latitude*r,b=c.lat*r,d=(c.lng-p.coords.longitude)*r;
+  const h=Math.sin((b-a)/2)**2+Math.cos(a)*Math.cos(b)*Math.sin(d/2)**2,m=12742000*Math.asin(Math.min(1,Math.sqrt(h)));
+  const g=(Math.atan2(Math.sin(d)*Math.cos(b),Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(d))/r+360)%360;
+  const dir=['norte','noreste','este','sureste','sur','suroeste','oeste','noroeste'][Math.round(g/45)%8];
+  $('mins').textContent=m>20000?'Lejos':Math.max(1,Math.round(m*1.3/80))+' min';
+  $('dist').textContent=m<=Math.max(15,p.coords.accuracy)?'Está aquí al lado':'A '+(m<1000?Math.round(m/5)*5+' m':(m/1000).toLocaleString('es-ES',{maximumFractionDigits:1})+' km')+', hacia el '+dir},()=>{},{enableHighAccuracy:true,maximumAge:5000})}
+$('park').onclick=park;$('again').onclick=park;
+$('done').onclick=()=>change(null,'Hecho. El sitio queda en «Sitios anteriores».');
+$('undo').onclick=()=>{if(prev){st=JSON.parse(prev);prev=null;save();render();say('Deshecho.')}};
+$('note').oninput=e=>{if(st.car){st.car.note=e.target.value;save()}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt(st.car));say('Coordenadas copiadas.')}catch{say('El navegador no deja copiar. Las coordenadas son '+txt(st.car))}};
+$('share').onclick=async()=>{const url=place(st.car);try{if(navigator.share)await navigator.share({title:'El coche está aquí',url});else{await navigator.clipboard.writeText(url);say('Enlace copiado.')}}catch(e){if(e.name!=='AbortError')say('No se ha podido compartir. Usa «Abrir en Maps».')}};
+$('form').onsubmit=e=>{e.preventDefault();const m=$('coords').value.match(/(-?\d{1,2}[.,]\d+)\s*[,;\s]\s*(-?\d{1,3}[.,]\d+)/),c=m&&{lat:+m[1].replace(',','.'),lng:+m[2].replace(',','.')};
+ if(!valid(c))return say('No entiendo esas coordenadas. Deben ser como 40.41678, -3.70379.');
+ $('coords').value='';$('fix').open=false;change({...c,t:Date.now(),note:st.car?.note||''},'Punto guardado a mano.')};
+// Elegir el punto tocando el mapa. El mapa incrustado de Google no avisa de dónde se toca, por eso aquí se usa Leaflet.
+let pm=null,mk=null,street,photo,vm=null,vk=null;
+const osm=()=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a>'});
+function showMap(c){if(!window.L)return;
+ if(!vm){vm=L.map('map',{zoomControl:true,attributionControl:true});osm().addTo(vm);vk=L.marker([c.lat,c.lng],{icon:pinIcon(),keyboard:false,title:'Coche',alt:'Coche'}).addTo(vm)}
+ vk.setLatLng([c.lat,c.lng]);requestAnimationFrame(()=>{vm.invalidateSize();vm.setView([c.lat,c.lng],18)})}
+const pinIcon=()=>L.divIcon({className:'pinIc',iconSize:[44,56],iconAnchor:[22,54],html:'<svg width="44" height="56" viewBox="0 0 44 56"><path d="M22 54S3 34 3 21a19 19 0 0 1 38 0c0 13-19 33-19 33z" fill="#0b4da2" stroke="#fff" stroke-width="3"/><circle cx="22" cy="21" r="7" fill="#ffd23f"/></svg>'});
+const hint=t=>$('pickS').textContent=t;
+function put(p){p=L.latLng(p).wrap();if(mk)mk.setLatLng(p);else{mk=L.marker(p,{draggable:true,icon:pinIcon(),title:'Coche',alt:'Marcador del coche'}).addTo(pm);mk.on('dragend',()=>put(mk.getLatLng()))}
+ $('pSave').disabled=false;hint('Marcado: '+txt(mk.getLatLng()))}
+function clearPin(){if(mk){mk.remove();mk=null}$('pSave').disabled=true}
+function goMe(){hint('Buscando tu ubicación…');if(!navigator.geolocation)return hint('Este móvil no da la ubicación. Mueve el mapa con el dedo.');
+ navigator.geolocation.getCurrentPosition(p=>{if(!$('pick').open)return;pm.setView([p.coords.latitude,p.coords.longitude],18);hint(mk?'Estás en el centro del mapa. Toca el sitio exacto.':'Estás aquí. Toca el sitio exacto del coche.')},()=>hint('No consigo tu ubicación. Mueve el mapa con el dedo hasta el coche.'),{enableHighAccuracy:true,timeout:12000,maximumAge:10000})}
+function openPick(){if(!window.L)return say('No se ha cargado el mapa. Revisa la conexión y vuelve a abrir la app.');
+ $('pick').showModal();
+ if(!pm){pm=L.map('pmap',{zoomControl:true}).setView([40.2,-3.7],6);
+  L.Icon.Default.imagePath='';
+  street=osm().addTo(pm);
+  photo=L.tileLayer('https://www.ign.es/wmts/pnoa-ma?layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}',{maxZoom:20,maxNativeZoom:19,attribution:'Foto aérea PNOA © IGN · <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a> <a href="https://www.scne.es" target="_blank" rel="noopener">scne.es</a>'});
+  pm.on('click',e=>put(e.latlng))}
+ pm.invalidateSize();clearPin();
+ if(st.car){pm.setView([st.car.lat,st.car.lng],18);put([st.car.lat,st.car.lng]);hint('Toca el sitio correcto o arrastra el marcador.')}else goMe()}
+document.querySelectorAll('.pickBtn').forEach(b=>b.onclick=openPick);
+// Enlace de pago de Stripe. Pega aqui tu Payment Link (https://buy.stripe.com/...) y el boton cobrara con tarjeta.
+const PAY_LINK='';
+document.querySelectorAll('.premBtn').forEach(b=>b.onclick=()=>$('premium').showModal());
+$('premNo').onclick=()=>$('premium').close();
+$('payBtn').onclick=()=>{if(!PAY_LINK){say('El pago aun no esta configurado. Falta pegar el enlace de Stripe.');$('premium').close();return}
+ const a=document.createElement('a');a.href=PAY_LINK;a.target='_blank';a.rel='noopener';a.click()};
+$('pNo').onclick=()=>$('pick').close();$('pMe').onclick=goMe;
+$('pLayer').onclick=()=>{const a=pm.hasLayer(photo);pm.removeLayer(a?photo:street);(a?street:photo).addTo(pm);$('pLayer').textContent=a?'Ver foto aérea':'Ver calles';$('pLayer').setAttribute('aria-pressed',String(!a))};
+$('pSave').onclick=async()=>{const q=mk.getLatLng(),p={lat:q.lat,lng:q.lng},old=st.car;$('pick').close();
+ const cp=navigator.clipboard?.writeText(txt(p)).then(()=>true,()=>false);
+ // Mover el marcador corrige el punto actual: conserva hora y nota y no lo duplica en «Sitios anteriores».
+ prev=JSON.stringify(st);st.car={...p,t:old?old.t:Date.now(),note:old?.note||''};if(!save())return;render();scrollTo(0,0);
+ say((await cp?'Guardado y copiado: ':'Guardado: ')+txt(p),true)};
+document.addEventListener('visibilitychange',()=>{ago();track()});render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
