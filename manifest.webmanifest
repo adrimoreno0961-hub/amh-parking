@@ -2,7 +2,7 @@
  "name": "AMH Parking",
  "short_name": "AMH Parking",
  "lang": "es",
- "start_url": "/",
+ "start_url": ".",
  "display": "standalone",
  "background_color": "#0b4da2",
  "theme_color": "#0b4da2",
@@ -17,5 +17,6 @@
    "sizes": "512x512",
    "type": "image/png"
   }
- ]
+ ],
+ "scope": "."
 }
