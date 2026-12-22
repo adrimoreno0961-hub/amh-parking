@@ -153,13 +153,13 @@ footer svg.i{color:var(--yellow)}
 </footer></div>
 <dialog id="premium" aria-labelledby="premT">
 <div class="ptop"><div class="crown"><svg class="i" style="width:32px;height:32px"><use href="#starI"/></svg></div>
-<h2 id="premT">AMH Parking Premium</h2><p class="pprice" id="premPrice">Precio por definir</p></div>
+<h2 id="premT">AMH Parking Premium</h2><p class="pprice" id="premPrice">1 € al mes</p></div>
 <div class="pbody"><ul class="adv" id="advList">
-<li><svg class="i"><use href="#okI"/></svg><span>Ventaja premium 1 (por definir)</span></li>
-<li><svg class="i"><use href="#okI"/></svg><span>Ventaja premium 2 (por definir)</span></li>
-<li><svg class="i"><use href="#okI"/></svg><span>Ventaja premium 3 (por definir)</span></li>
-</ul><p class="sample">Las ventajas son de muestra; las definimos cuando quieras.</p></div>
-<div class="pbot"><button class="prem" id="payBtn"><svg class="i"><use href="#starI"/></svg>Pagar con tarjeta</button>
+<li><svg class="i"><use href="#okI"/></svg><span>La app es gratis y completa para todos</span></li>
+<li><svg class="i"><use href="#okI"/></svg><span>Tu apoyo ayuda a pagar el mantenimiento</span></li>
+<li><svg class="i"><use href="#okI"/></svg><span>Es voluntario: de momento no añade funciones</span></li>
+</ul><p class="sample">Se cobra 1 € cada mes hasta que canceles.</p></div>
+<div class="pbot"><button class="prem" id="payBtn"><svg class="i"><use href="#starI"/></svg>Apoyar con 1 € al mes</button>
 <p class="secure"><svg class="i" style="width:16px;height:16px"><use href="#lockI"/></svg>Pago seguro con tarjeta mediante Stripe</p>
 <button class="line" id="premNo">Ahora no</button></div></dialog>
 <dialog id="pick" aria-labelledby="pickT"><div class="top"><h3 id="pickT">Toca donde está el coche</h3><p id="pickS" role="status">Acerca el mapa con dos dedos. También puedes arrastrar el marcador.</p></div>
@@ -249,7 +249,7 @@ function openPick(){if(!window.L)return say('No se ha cargado el mapa. Revisa la
  if(st.car){pm.setView([st.car.lat,st.car.lng],18);put([st.car.lat,st.car.lng]);hint('Toca el sitio correcto o arrastra el marcador.')}else goMe()}
 document.querySelectorAll('.pickBtn').forEach(b=>b.onclick=openPick);
 // Enlace de pago de Stripe. Pega aqui tu Payment Link (https://buy.stripe.com/...) y el boton cobrara con tarjeta.
-const PAY_LINK='';
+const PAY_LINK='https://buy.stripe.com/cNi5kw4sf0Iu2uF3sF6oo00';
 document.querySelectorAll('.premBtn').forEach(b=>b.onclick=()=>$('premium').showModal());
 $('premNo').onclick=()=>$('premium').close();
 $('payBtn').onclick=()=>{if(!PAY_LINK){say('El pago aun no esta configurado. Falta pegar el enlace de Stripe.');$('premium').close();return}
